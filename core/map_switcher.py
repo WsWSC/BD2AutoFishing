@@ -4,12 +4,12 @@
 座標一律以 1152x648 的遊戲畫面為基準，擷取的畫面會先縮放到這個大小，
 所以遊戲視窗的位置和大小不影響判斷。
 """
-import os
 import re
 import time
 
 import cv2
-import pydirectinput
+
+from utils.resources import load_template
 
 try:
     from winrt.windows.globalization import Language
@@ -93,8 +93,7 @@ class MapSwitcher:
         self.last_unread_log = 0
         self.last_dock_error = 0
         self._engine = None
-        path = os.path.join(os.getcwd(), "resources", "images", "templates", TERRAIN_IMAGE)
-        self.terrain = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
+        self.terrain = load_template(TERRAIN_IMAGE, cv2.IMREAD_GRAYSCALE)
 
     # ---------- 設定 ----------
 
@@ -194,22 +193,13 @@ class MapSwitcher:
     def click(self, point):
         if not self.bot.is_running:
             raise SwitchError("已停止")
-        self.bot._human_click(self.to_screen(point))
+        self.bot.input.click(self.to_screen(point))
 
     def drag(self, dx, dy):
         """拖曳地圖"""
         start = (400 - dx / 2, 320 - dy / 2)
-        self.bot.ensure_foreground()
-        self.bot.move_mouse(*self.to_screen(start))
-        time.sleep(0.05)
-        pydirectinput.mouseDown()
-        try:
-            for i in range(1, 21):
-                self.bot.move_mouse(*self.to_screen((start[0] + dx * i / 20, start[1] + dy * i / 20)))
-                time.sleep(0.02)
-            time.sleep(0.2)  # 停一下再放開，避免地圖慣性滑動
-        finally:
-            pydirectinput.mouseUp()
+        self.bot.input.drag([self.to_screen((start[0] + dx * i / 20, start[1] + dy * i / 20))
+                             for i in range(21)])
 
     def wait_for(self, check, timeout, error):
         end = time.time() + timeout
@@ -232,7 +222,7 @@ class MapSwitcher:
         except SwitchError:
             if not self.bot.is_running:
                 raise
-            self.bot._human_press('m')  # 「變更」的快捷鍵
+            self.bot.input.press('m')  # 「變更」的快捷鍵
             self.wait_for(is_open, 5, "按了「變更」但地圖沒有打開")
         self.sleep(0.8)  # 等開啟動畫
 
@@ -278,7 +268,7 @@ class MapSwitcher:
 
         # 等載入完成：出現拋竿圖示
         self.sleep(2.0)
-        self.wait_for(lambda _: self.bot.vision.find_template('cast', confidence=0.7, grayscale=True),
+        self.wait_for(lambda _: self.bot.vision.find_template('cast'),
                       60, f"等待「{name}」載入逾時")
         self.sleep(1.5)
         self.bot.log(f"✅ 已抵達「{name}」")
@@ -342,7 +332,7 @@ class MapSwitcher:
         """失敗時如果還停在地圖頁面，退回釣魚畫面"""
         try:
             if self.map_offset(self.grab()) is not None:
-                self.bot._human_press('esc')
+                self.bot.input.press('esc')
                 self.sleep(1.5)
         except SwitchError:
             pass

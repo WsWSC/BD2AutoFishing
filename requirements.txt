@@ -1,16 +1,23 @@
-opencv-python
-numpy
-pyautogui
-pydirectinput
-pywin32
-keyboard
-mss
-pillow
-PyQt6
-winrt-runtime
-winrt-Windows.Foundation
-winrt-Windows.Foundation.Collections
-winrt-Windows.Globalization
-winrt-Windows.Graphics.Imaging
-winrt-Windows.Media.Ocr
-winrt-Windows.Storage.Streams
+# -*- coding: utf-8 -*-
+# 需要 Windows 10/11 與 Python 3.12 以上 (版本皆在 Python 3.12 測試過)
+
+# 介面
+PyQt6==6.12.2
+
+# 擷取畫面與影像辨識
+mss==10.2.0
+numpy==2.5.5
+opencv-python==5.1.0.95
+
+# 鍵盤滑鼠與視窗控制
+PyDirectInput==1.0.4
+pywin32==312
+
+# Windows 內建文字辨識 (自動換地圖時讀取剩餘時間)
+winrt-runtime==4.2.1
+winrt-Windows.Foundation==4!10.0.28000.3231
+winrt-Windows.Foundation.Collections==4!10.0.28000.3231
+winrt-Windows.Globalization==4!10.0.28000.3231
+winrt-Windows.Graphics.Imaging==4!10.0.28000.3231
+winrt-Windows.Media.Ocr==4!10.0.28000.3231
+winrt-Windows.Storage.Streams==4!10.0.28000.3231

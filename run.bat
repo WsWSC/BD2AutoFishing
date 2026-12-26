@@ -10,7 +10,7 @@ if not exist "%VENV_PY%" (
     echo [設定] 找不到 .venv，正在建立虛擬環境...
     python -m venv .venv
     if errorlevel 1 (
-        echo [錯誤] 建立虛擬環境失敗，請確認已安裝 Python 3.10 以上並加入 PATH。
+        echo [錯誤] 建立虛擬環境失敗，請確認已安裝 Python 3.12 以上並加入 PATH。
         pause
         exit /b 1
     )

@@ -1,0 +1,6 @@
+"""介面共用的樣式"""
+START_BUTTON = "background-color: #28a745; color: white; font-weight: bold;"
+STOP_BUTTON = "background-color: #dc3545; color: white; font-weight: bold;"
+MAP_BUTTON = f"QPushButton:checked {{ {START_BUTTON} }}"
+LOG_VIEW = "background-color: #1e1e1e; color: #00ff00; font-family: Consolas;"
+HINT = "color: gray;"

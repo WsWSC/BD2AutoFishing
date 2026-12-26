@@ -3,6 +3,7 @@ import os
 import numpy as np
 
 from utils import game_window
+from utils.resources import CONFIG_PATH
 
 class ConfigManager:
     # 預設區域 (佔遊戲畫面比例 x, y, w, h)，依 16:9 遊戲畫面的介面配置
@@ -12,7 +13,7 @@ class ConfigManager:
         "bite":     [0.44, 0.20, 0.12, 0.18],     # 角色頭頂的驚嘆號
     }
 
-    def __init__(self, config_path="config/settings.json"):
+    def __init__(self, config_path=CONFIG_PATH):
         self.config_path = config_path
         self.config = {}
         self.load_config()
@@ -62,11 +63,20 @@ class ConfigManager:
             self.config[section] = {}
         self.config[section][key] = value
 
+    @property
+    def window_title(self):
+        return self.config.get("window_title", "BrownDust II")
+
+    @property
+    def template_base_width(self):
+        """圖示是在多寬的遊戲畫面下擷取的"""
+        return self.config.get("template_base_width", 2560)
+
     # ---------- 區域 (ROI)：以遊戲畫面比例儲存 ----------
 
     def get_game_rect(self):
         """遊戲畫面目前的螢幕座標 [x, y, w, h]，找不到回傳 None"""
-        return game_window.get_game_rect(self.config.get("window_title", "BrownDust II"))
+        return game_window.get_game_rect(self.window_title)
 
     def get_roi(self, key, game_rect=None):
         """
